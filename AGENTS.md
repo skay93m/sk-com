@@ -20,6 +20,8 @@ Personal Stage 1 site (`https://syafiqkay.com`, public source) for Syafiq Kay ac
 
 Use `uv`, never bare `pip`. Production installs with `uv sync --frozen --no-dev` and runs commands with `uv run --frozen --no-dev`. Server startup and static export require `DJANGO_SECRET_KEY` (the standalone `check --deploy` command generates an ephemeral key when unset, so it cannot validate a real secret unless supplied). Set `DEBUG=True` and `ALLOWED_HOSTS=localhost,127.0.0.1` for local `runserver`.
 
+Run `scripts/check` before every push; CI calls the same script (pytest, `check --deploy`, `export_static`, `check_static.py`).
+
 ```bash
 uv sync --frozen
 uv run python manage.py runserver
