@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Single source of truth for sk-com checks. CI (.github/workflows/ci.yml) calls this script.
+# Playwright Chromium must be installed first: uv run playwright install chromium
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Same environment as CI; override by exporting before the call.
+export DJANGO_SECRET_KEY="${DJANGO_SECRET_KEY:-ci-only-not-a-real-secret-0123456789abcdef0123456789abcdef}"
+export DEBUG="${DEBUG:-False}"
+export ALLOWED_HOSTS="${ALLOWED_HOSTS:-syafiqkay.com}"
+
+echo "==> Tests: pytest"
+uv run pytest -q
+echo "==> Deploy check: manage.py check --deploy"
+uv run python manage.py check --deploy --fail-level WARNING
+echo "==> Static export: manage.py export_static"
+uv run python manage.py export_static
+echo "==> Static verify: scripts/check_static.py"
+uv run python scripts/check_static.py
